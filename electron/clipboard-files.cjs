@@ -1,5 +1,3 @@
-const { pathToFileURL, fileURLToPath } = require("node:url");
-
 const MAC_PLIST_MIME =
   'electron application/osclipboard;format="NSFilenamesPboardType"';
 const MAC_FILE_URL_MIME =
@@ -21,6 +19,22 @@ function unescapeXml(value) {
     .replace(/&gt;/g, ">")
     .replace(/&lt;/g, "<")
     .replace(/&amp;/g, "&");
+}
+
+function posixPathToFileUrl(posixPath) {
+  const encoded = String(posixPath)
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  return `file://${encoded.startsWith("/") ? "" : "/"}${encoded}`;
+}
+
+function fileUrlToPosixPath(uri) {
+  const parsed = new URL(uri);
+  if (parsed.protocol !== "file:" || !parsed.pathname.startsWith("/")) {
+    throw new Error("Invalid POSIX file URL");
+  }
+  return decodeURIComponent(parsed.pathname);
 }
 
 function parsePlistFilePaths(xml) {
@@ -66,7 +80,7 @@ async function extractMacFileUriListFromItems(
         const xml = Buffer.from(await blob.arrayBuffer()).toString("utf8");
         const paths = parsePlistFilePaths(xml);
         if (paths.length > 0) {
-          return paths.map((p) => pathToFileURL(p).href).join("\r\n");
+          return paths.map((p) => posixPathToFileUrl(p)).join("\r\n");
         }
       }
       if (item.types.includes(MAC_FILE_URL_MIME)) {
@@ -100,7 +114,7 @@ function augmentMacFileWritePayload(
   const paths = [];
   for (const uri of uris) {
     try {
-      paths.push(fileURLToPath(uri));
+      paths.push(fileUrlToPosixPath(uri));
     } catch {}
   }
   if (!paths.length) return false;
