@@ -18,12 +18,12 @@
     "start": "pnpm build && electron .",
     "build": "tsc --noEmit && vite build",
     "test": "node --test \"tests/*.test.cjs\"",
-    "pack": "pnpm build && node -e \"require('node:child_process').execSync(process.platform==='darwin'?'pnpm exec electron-builder --mac dir':'pnpm exec electron-builder --win dir',{stdio:'inherit'})\"",
-    "dist": "pnpm build && node -e \"require('node:child_process').execSync(process.platform==='darwin'?'pnpm exec electron-builder --mac dmg zip':'pnpm exec electron-builder --win portable nsis',{stdio:'inherit'})\"",
-    "pack:win": "pnpm build && electron-builder --win dir",
-    "dist:win": "pnpm build && electron-builder --win portable nsis",
-    "pack:mac": "pnpm build && electron-builder --mac dir",
-    "dist:mac": "pnpm build && electron-builder --mac dmg zip",
+    "pack": "pnpm build && node -e \"require('node:child_process').execSync(process.platform==='darwin'?'pnpm exec electron-builder --mac dir --publish never':'pnpm exec electron-builder --win dir --publish never',{stdio:'inherit'})\"",
+    "dist": "pnpm build && node -e \"require('node:child_process').execSync(process.platform==='darwin'?'pnpm exec electron-builder --mac dmg zip --publish never':'pnpm exec electron-builder --win portable nsis --publish never',{stdio:'inherit'})\"",
+    "pack:win": "pnpm build && electron-builder --win dir --publish never",
+    "dist:win": "pnpm build && electron-builder --win portable nsis --publish never",
+    "pack:mac": "pnpm build && electron-builder --mac dir --publish never",
+    "dist:mac": "pnpm build && electron-builder --mac dmg zip --publish never",
     "verify": "pnpm test && pnpm build"
   },
   "dependencies": {
