@@ -1,0 +1,99 @@
+{
+  "name": "pastelet",
+  "version": "1.5.0",
+  "description": "在本地保存剪贴板历史的跨平台桌面效率工具",
+  "author": "Pastelet",
+  "license": "MIT",
+  "homepage": "https://github.com/jlhde123/pastelet#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jlhde123/pastelet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jlhde123/pastelet/issues"
+  },
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "start": "pnpm build && electron .",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test tests/*.test.cjs",
+    "pack": "pnpm build && node -e \"require('node:child_process').execSync(process.platform==='darwin'?'pnpm exec electron-builder --mac dir':'pnpm exec electron-builder --win dir',{stdio:'inherit'})\"",
+    "dist": "pnpm build && node -e \"require('node:child_process').execSync(process.platform==='darwin'?'pnpm exec electron-builder --mac dmg zip':'pnpm exec electron-builder --win portable nsis',{stdio:'inherit'})\"",
+    "pack:win": "pnpm build && electron-builder --win dir",
+    "dist:win": "pnpm build && electron-builder --win portable nsis",
+    "pack:mac": "pnpm build && electron-builder --mac dir",
+    "dist:mac": "pnpm build && electron-builder --mac dmg zip",
+    "verify": "pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "koffi": "^3.3.8",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "electron": "45.4.1",
+    "electron-builder": "^26.0.12",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.0",
+    "vite": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.pastelet.desktop",
+    "productName": "Pastelet",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "!electron/smoke.cjs",
+      "!electron/paste-fixture*.cjs",
+      "build/icon.ico",
+      "build/icon.png",
+      "build/icon.icns",
+      "build/trayTemplate.png",
+      "build/trayTemplate@2x.png",
+      "package.json"
+    ],
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.productivity",
+      "artifactName": "Pastelet-${version}-macOS-${arch}.${ext}",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "identity": null,
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSAppleEventsUsageDescription": "Pastelet 需要控制应用焦点以在您选中剪贴板记录后自动返回原窗口粘贴。"
+      }
+    },
+    "dmg": {
+      "artifactName": "Pastelet-${version}-macOS-${arch}.dmg"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "Pastelet-${version}-Windows.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Pastelet-Setup-${version}.exe"
+    }
+  }
+}
