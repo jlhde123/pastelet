@@ -1,6 +1,6 @@
 {
   "name": "pastelet",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "在本地保存剪贴板历史的跨平台桌面效率工具",
   "author": "Pastelet",
   "license": "MIT",
@@ -68,7 +68,8 @@
         "dmg",
         "zip"
       ],
-      "identity": null,
+      "identity": "-",
+      "hardenedRuntime": false,
       "extendInfo": {
         "LSUIElement": true,
         "NSAppleEventsUsageDescription": "Pastelet 需要控制应用焦点以在您选中剪贴板记录后自动返回原窗口粘贴。"
