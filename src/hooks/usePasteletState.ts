@@ -15,10 +15,17 @@ export function usePasteletState() {
 
   const api = window.pastelet;
 
-  // Refresh relative timestamps every 30s
+  // Refresh relative timestamps every 30s only while window is visible
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30000);
-    return () => clearInterval(timer);
+    const refreshIfVisible = () => {
+      if (!document.hidden) setNow(Date.now());
+    };
+    const timer = setInterval(refreshIfVisible, 30000);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
   }, []);
 
   // Load initial state & subscribe to main-process updates

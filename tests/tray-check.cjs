@@ -7,13 +7,15 @@ const fs = require("node:fs");
 const os = require("node:os");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pastelet-tray-"));
 app.setPath("userData", dir);
-let tray, menu, text = "", reads = 0;
+let tray, menu, text = "", reads = 0, seq = 1;
 const setMenu = Tray.prototype.setContextMenu;
 Tray.prototype.setContextMenu = function (value) {
   tray = this;
   menu = value;
   return setMenu.call(this, value);
 };
+require(path.join(__dirname, "../electron/clipboard-sequence.cjs")).createClipboardSequenceReader =
+  () => () => seq;
 clipboard.read = async () => {
   reads++;
   return text ? [new ClipboardItem({"text/plain": text})] : [];
@@ -67,6 +69,7 @@ require(path.resolve(main));
   await wait(100);
   assert.ok(!win.isDestroyed() && !win.isVisible(), "native close hides window");
   text = "Pastelet tray integration check";
+  seq++;
   const history = path.join(dir, "history.json");
   for(let i=0; i<50 && !JSON.parse(fs.readFileSync(history)).entries.length; i++) await wait(100);
   assert.equal(JSON.parse(fs.readFileSync(history)).entries[0].content, text);

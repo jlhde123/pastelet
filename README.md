@@ -9,14 +9,14 @@
 - **macOS（Apple Silicon M1–M5）**：
   - **方式一（推荐 · 终端一键免隔离安装）**：直接拉取最新 Release 装入「应用程序」，不会附加浏览器下载隔离属性，装完直接可打开：
     ```bash
-    curl -fsSL https://github.com/jlhde123/pastelet/releases/latest/download/Pastelet-1.5.1-macOS-arm64.zip -o /tmp/Pastelet.zip && unzip -qo /tmp/Pastelet.zip -d /Applications && xattr -cr /Applications/Pastelet.app && rm /tmp/Pastelet.zip && open /Applications/Pastelet.app
+    curl -fsSL https://github.com/jlhde123/pastelet/releases/latest/download/Pastelet-1.5.2-macOS-arm64.zip -o /tmp/Pastelet.zip && unzip -qo /tmp/Pastelet.zip -d /Applications && xattr -cr /Applications/Pastelet.app && rm /tmp/Pastelet.zip && open /Applications/Pastelet.app
     ```
-  - **方式二（手动下载 DMG）**：下载 `Pastelet-1.5.1-macOS-arm64.dmg`，挂载后将 `Pastelet.app` 拖入「应用程序」。由于开源构建未使用付费 Apple 开发者证书公证（Notarize），若通过浏览器下载后首次打开被 macOS Gatekeeper 拦截提示“已损坏”或“无法验证开发者”，在终端执行一次以下命令清除浏览器隔离标记即可永久正常打开：
+  - **方式二（手动下载 DMG）**：下载 `Pastelet-1.5.2-macOS-arm64.dmg`，挂载后将 `Pastelet.app` 拖入「应用程序」。由于开源构建未使用付费 Apple 开发者证书公证（Notarize），若通过浏览器下载后首次打开被 macOS Gatekeeper 拦截提示“已损坏”或“无法验证开发者”，在终端执行一次以下命令清除浏览器隔离标记即可永久正常打开：
     ```bash
     xattr -cr /Applications/Pastelet.app
     ```
   - 启动后以**纯菜单栏工具**形态驻留右上角状态栏（不占用 Dock 栏），可在任意桌面空间（Space）及全屏应用上方直接唤起；首次使用自动粘贴时，按提示在「系统设置 → 隐私与安全性 → 辅助功能」中勾选允许 Pastelet 即可。
-- **Windows（x64）**：可运行免安装单文件便携包 `Pastelet-1.5.1-Windows.exe`，或安装版 `Pastelet-Setup-1.5.1.exe`。
+- **Windows（x64）**：可运行免安装单文件便携包 `Pastelet-1.5.2-Windows.exe`，或安装版 `Pastelet-Setup-1.5.2.exe`。
 
 ---
 

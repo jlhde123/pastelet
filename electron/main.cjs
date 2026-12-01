@@ -24,6 +24,7 @@ const {
   extractMacFileUriListFromItems,
   augmentMacFileWritePayload,
 } = require("./clipboard-files.cjs");
+const clipboardSequence = require("./clipboard-sequence.cjs");
 const { resolveWindowIconPath, createTrayIcon } = require("./icons.cjs");
 const {
   Store,
@@ -50,6 +51,8 @@ let win,
   lastHash = "",
   busy = false,
   copying = 0,
+  pendingPublish = false,
+  clipboardGate = null,
   error = "",
   undoEntries = [],
   shortcut = false,
@@ -81,14 +84,20 @@ function state() {
     platform: process.platform,
   };
 }
-function publish() {
+function publish(force = false) {
   if (
-    win &&
-    !win.isDestroyed() &&
-    !win.webContents.isDestroyed() &&
-    !win.webContents.isCrashed()
+    !win ||
+    win.isDestroyed() ||
+    win.webContents.isDestroyed() ||
+    win.webContents.isCrashed()
   )
-    win.webContents.send("changed", state());
+    return;
+  if (!force && !testMode && !win.isVisible()) {
+    pendingPublish = true;
+    return;
+  }
+  pendingPublish = false;
+  win.webContents.send("changed", state());
 }
 function handle(name, fn) {
   ipcMain.handle(name, async (event, ...args) => {
@@ -170,8 +179,10 @@ async function readClipboardRecord() {
   const imageSignature = computeImageSignature(payloads);
   return makeEntry(payloads, Date.now(), { imageSignature });
 }
-async function capture() {
+async function capture(force = false) {
   if (busy || copying > 0 || store.state.settings.paused) return;
+  if (!force && !testMode && clipboardGate && !clipboardGate.hasChanged())
+    return;
   busy = true;
   try {
     const record = await readClipboardRecord();
@@ -222,11 +233,16 @@ async function copy(id, plain = false) {
       }
       await clipboard.write([new ClipboardItem(payload)]);
     }
-    try {
-      const echoed = await readClipboardRecord();
-      lastHash = echoed ? echoed.hash : e.hash;
-    } catch {
+    if (clipboardGate?.hasReader) {
+      clipboardGate.sync();
       lastHash = e.hash;
+    } else {
+      try {
+        const echoed = await readClipboardRecord();
+        lastHash = echoed ? echoed.hash : e.hash;
+      } catch {
+        lastHash = e.hash;
+      }
     }
   } finally {
     copying--;
@@ -284,7 +300,7 @@ function reveal(rememberTarget = true) {
   if (rendererNeedsReload || win.webContents.isCrashed()) loadInterface();
   else if (entering) win.webContents.send("appear");
   if (!win.webContents.isCrashed()) win.webContents.send("picker-reveal");
-  publish();
+  publish(true);
 }
 async function paste(id, plain = false) {
   if (pasteBusy) throw new Error("正在粘贴，请稍候");
@@ -418,8 +434,11 @@ function createWindow() {
   win.on("blur", () => {
     if (!pasteBusy) targetWindow = null;
   });
+  win.on("show", () => {
+    if (pendingPublish) publish(true);
+  });
   win.on("focus", () => {
-    publish();
+    if (pendingPublish) publish(true);
   });
   win.on("closed", () => {
     clearInterval(timer);
@@ -676,8 +695,15 @@ else if (!app.requestSingleInstanceLock()) {
       });
       return;
     }
-    timer = setInterval(capture, 800);
-    await capture();
+    try {
+      clipboardGate = clipboardSequence.createSequenceGate(
+        clipboardSequence.createClipboardSequenceReader(),
+      );
+    } catch {
+      clipboardGate = clipboardSequence.createSequenceGate(null);
+    }
+    timer = setInterval(() => capture(false), 800);
+    await capture(true);
   });
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin" || !tray || tray.isDestroyed())

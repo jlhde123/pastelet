@@ -1,6 +1,6 @@
 {
   "name": "pastelet",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "在本地保存剪贴板历史的跨平台桌面效率工具",
   "author": "Pastelet",
   "license": "MIT",
