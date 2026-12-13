@@ -50,6 +50,7 @@ export interface State {
   autoPasteSupported: boolean;
   launchAtLoginSupported: boolean;
   platform?: string;
+  version?: string;
 }
 
 export interface API {

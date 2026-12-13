@@ -15,6 +15,7 @@ interface SettingsDialogProps {
   autoPasteSupported: boolean;
   launchAtLoginSupported: boolean;
   platform?: string;
+  version?: string;
   onUpdateSettings: (patch: Partial<Settings>) => Promise<void>;
   onExport: () => void;
   onClearHistory: () => void;
@@ -27,6 +28,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
   autoPasteSupported,
   launchAtLoginSupported,
   platform,
+  version,
   onUpdateSettings,
   onExport,
   onClearHistory,
@@ -103,7 +105,21 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
       }}
     >
       <div className="dialog-heading">
-        <h2>偏好设置</h2>
+        <h2>
+          偏好设置
+          {version && (
+            <span
+              style={{
+                fontSize: "12px",
+                fontWeight: 500,
+                color: "var(--muted)",
+                marginLeft: 8,
+              }}
+            >
+              v{version}
+            </span>
+          )}
+        </h2>
         <button
           type="button"
           className="icon-button"

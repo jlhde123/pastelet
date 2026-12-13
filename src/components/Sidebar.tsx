@@ -14,6 +14,7 @@ interface SidebarProps {
   filter: string;
   canExport: boolean;
   platform?: string;
+  version?: string;
   onSelectFilter: (filter: string) => void;
   onExport: () => void;
   onOpenSettings: () => void;
@@ -24,6 +25,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   filter,
   canExport,
   platform,
+  version,
   onSelectFilter,
   onExport,
   onOpenSettings,
@@ -56,7 +58,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
         <div>
           <h1>Pastelet</h1>
-          <small>本地剪贴板历史</small>
+          <small>{version ? `v${version} · 本地剪贴板历史` : "本地剪贴板历史"}</small>
         </div>
       </div>
 

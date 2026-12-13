@@ -170,6 +170,7 @@ export function App() {
         filter={filter}
         canExport={!!api}
         platform={state.platform}
+        version={state.version}
         onSelectFilter={(next) => {
           setSelectedId(null);
           setFilter(next);
@@ -326,6 +327,7 @@ export function App() {
         autoPasteSupported={state.autoPasteSupported}
         launchAtLoginSupported={state.launchAtLoginSupported}
         platform={state.platform}
+        version={state.version}
         onUpdateSettings={updateSettings}
         onExport={exportHistory}
         onClearHistory={clearHistory}

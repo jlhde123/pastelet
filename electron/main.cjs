@@ -82,6 +82,7 @@ function state() {
     autoPasteSupported: !!nativePaste,
     launchAtLoginSupported: !!startup?.supported,
     platform: process.platform,
+    version: app.getVersion(),
   };
 }
 function publish(force = false) {
@@ -489,6 +490,11 @@ function refreshTrayMenu() {
             }),
       },
       { type: "separator" },
+      {
+        id: "version",
+        label: `Pastelet v${app.getVersion()}`,
+        enabled: false,
+      },
       { id: "quit", label: "退出 Pastelet", click: () => app.quit() },
     ]),
   );
@@ -496,7 +502,7 @@ function refreshTrayMenu() {
 function installTray() {
   const openHistory = () => reveal(false);
   tray = new Tray(createTrayIcon(nativeImage, buildDir, process.platform));
-  tray.setToolTip("Pastelet · 剪切板历史");
+  tray.setToolTip(`Pastelet v${app.getVersion()} · 剪切板历史`);
   refreshTrayMenu();
   tray.on("click", openHistory);
 }
