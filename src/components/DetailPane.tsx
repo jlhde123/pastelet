@@ -262,13 +262,18 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
             <button
               type="button"
               className="button"
+              title={
+                entry.favorite
+                  ? "已收藏（永久保存，不受时长、条数与容量清理影响）"
+                  : "收藏并永久保存此记录"
+              }
               onClick={() => onToggleFavorite(entry)}
             >
               <Star
                 size={15}
                 className={entry.favorite ? "star-filled" : ""}
               />
-              {entry.favorite ? "已收藏" : "收藏"}
+              {entry.favorite ? "已永久收藏" : "永久收藏"}
             </button>
           </div>
 

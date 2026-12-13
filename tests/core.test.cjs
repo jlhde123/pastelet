@@ -45,7 +45,7 @@ test("内容去重哈希不受格式顺序影响，空内容和超限内容受�
   assert.equal(makeEntry([]), null);
   assert.throws(() => item("x".repeat(MAX_ITEM + 1)), /10 MB/);
 });
-test("按保留天数及条数清理，同时保护收藏", () => {
+test("按保留天数及条数清理，收藏内容永久保存且不占用普通历史条数与 64 MB 容量上限", () => {
   const now = Date.now(),
     old = { ...item("old", now - 90 * 86400000), favorite: true },
     recent = item("recent", now),
@@ -56,12 +56,54 @@ test("按保留天数及条数清理，同时保护收藏", () => {
     ),
     ["recent", "old"],
   );
+  // 收藏项不占用 settings.limit 配额：limit=1 时保留 1 条最新普通历史 + 永久收藏
   assert.deepEqual(
     prune([recent, expired, old], { limit: 1, retentionDays: 0 }, now).map(
       (e) => e.content,
     ),
-    ["old"],
+    ["recent", "old"],
   );
+  // 收藏项超过 64 MB 总容量时仍永久保存，不抛错且不挤掉收藏
+  const bigFavs = Array.from({ length: 8 }, (_, i) => ({
+    ...item("fav-" + i, now - (i + 1) * 86400000),
+    favorite: true,
+    size: 9 * 1024 * 1024, // 8 * 9 MB = 72 MB > 64 MB
+  }));
+  const kept = prune([recent, ...bigFavs], { limit: 10, retentionDays: 7 }, now);
+  assert.equal(kept.length, 9);
+  assert.equal(kept.filter((e) => e.favorite).length, 8);
+});
+
+test("收藏内容独立同步备份至 favorites.json，历史文件丢失时自动恢复永久收藏", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "pastelet-fav-perm-"));
+  try {
+    const store = new Store(dir);
+    await store.load();
+    await store.add(item("普通记录"));
+    await store.add(item("永久收藏内容"));
+    const favId = store.state.entries[0].id;
+    await store.change((s) => {
+      s.entries.find((e) => e.id === favId).favorite = true;
+    });
+
+    // 验证 favorites.json 已独立写入且仅包含收藏项
+    const favBackup = JSON.parse(
+      await fs.readFile(path.join(dir, "favorites.json"), "utf8"),
+    );
+    assert.equal(favBackup.version, 1);
+    assert.equal(favBackup.entries.length, 1);
+    assert.equal(favBackup.entries[0].content, "永久收藏内容");
+
+    // 模拟 history.json 丢失后重新启动，永久收藏自动从 favorites.json 恢复
+    await fs.rm(path.join(dir, "history.json"));
+    const recovered = new Store(dir);
+    await recovered.load();
+    assert.equal(recovered.state.entries.length, 1);
+    assert.equal(recovered.state.entries[0].content, "永久收藏内容");
+    assert.equal(recovered.state.entries[0].favorite, true);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 });
 test("原子持久化、并发串行化、去重保留标签、重新打开和失败回滚", async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "pastelet-test-"));

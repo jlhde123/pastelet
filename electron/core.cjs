@@ -201,19 +201,25 @@ function prune(entries, settings, now = Date.now()) {
     ? now - settings.retentionDays * 86400000
     : 0;
   const kept = entries.filter((e) => e.favorite || e.updatedAt >= threshold);
-  let total = kept.reduce((n, e) => n + e.size, 0);
+  let nonFavCount = 0;
+  let nonFavTotal = 0;
+  for (const e of kept) {
+    if (!e.favorite) {
+      nonFavCount++;
+      nonFavTotal += e.size;
+    }
+  }
   for (
     let i = kept.length - 1;
-    i >= 0 && (kept.length > settings.limit || total > MAX_TOTAL);
+    i >= 0 && (nonFavCount > settings.limit || nonFavTotal > MAX_TOTAL);
     i--
   ) {
     if (!kept[i].favorite) {
-      total -= kept[i].size;
+      nonFavCount--;
+      nonFavTotal -= kept[i].size;
       kept.splice(i, 1);
     }
   }
-  if (total > MAX_TOTAL)
-    throw new Error("收藏内容已达 64 MB，请先移除部分收藏");
   return kept;
 }
 function applySettingsPatch(settings, patch, shortcutValue) {
@@ -274,6 +280,7 @@ function defaultShortcut(platform = process.platform) {
 class Store {
   constructor(dir, { platform = process.platform } = {}) {
     this.file = path.join(dir, "history.json");
+    this.favoritesFile = path.join(dir, "favorites.json");
     this.state = {
       version: 1,
       entries: [],
@@ -316,6 +323,15 @@ class Store {
         throw new Error(
           "历史文件读取失败，请保留 history.json 并检查文件：" + e.message,
         );
+      try {
+        const favRaw = JSON.parse(await fs.readFile(this.favoritesFile, "utf8"));
+        if (favRaw.version === 1 && Array.isArray(favRaw.entries)) {
+          this.state.entries = favRaw.entries.map((entry) => ({
+            ...entry,
+            favorite: true,
+          }));
+        }
+      } catch {}
     }
     await this.change((s) => {
       s.entries = prune(deduplicateEntries(s.entries), s.settings);
@@ -327,6 +343,16 @@ class Store {
       const result = fn(next);
       await fs.writeFile(this.file + ".tmp", JSON.stringify(next), "utf8");
       await fs.rename(this.file + ".tmp", this.file);
+      const favPayload = {
+        version: 1,
+        entries: next.entries.filter((e) => e.favorite),
+      };
+      await fs.writeFile(
+        this.favoritesFile + ".tmp",
+        JSON.stringify(favPayload),
+        "utf8",
+      );
+      await fs.rename(this.favoritesFile + ".tmp", this.favoritesFile);
       this.state = next;
       return result;
     });

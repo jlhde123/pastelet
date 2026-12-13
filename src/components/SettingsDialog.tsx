@@ -286,7 +286,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
           <div className="setting-row">
             <div>
               <strong>历史记录上限</strong>
-              <p>超出后自动清理最旧记录，已收藏内容保留</p>
+              <p>仅限制未收藏记录；已收藏内容永久保存，不计入条数与容量上限</p>
             </div>
             <select
               aria-label="历史记录上限"
@@ -307,7 +307,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
           <div className="setting-row">
             <div>
               <strong>自动保留时长</strong>
-              <p>修改后立即清理过期未收藏记录</p>
+              <p>修改后立即清理过期未收藏记录，已收藏内容永久保留</p>
             </div>
             <select
               aria-label="保留时长"
@@ -330,7 +330,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
           <div>
             <strong>离线存储，仅留存在当前设备</strong>
             <p>
-              不联网、不上传云端。历史以未加密 JSON 保存在应用数据目录（单条上限 10 MB，总容量上限 64 MB）。复制密码前可点击顶栏暂停记录。
+              不联网、不上传云端。历史与收藏以未加密 JSON 保存在本地应用数据目录（普通历史上限 64 MB，收藏内容永久保存并独立备份至 favorites.json）。复制密码前可点击顶栏暂停记录。
             </p>
           </div>
         </div>
